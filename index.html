@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart City Traffic Management System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div>
+    <h1>Smart City Traffic Management</h1>
+  </div>
+  <span class="live-tag">● SIMULATION</span>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="route">Dijkstra Route Finder</button>
+  <button class="tab" data-tab="dfs">DFS Road Explorer</button>
+  <button class="tab" data-tab="merge">Merge Sort</button>
+  <button class="tab" data-tab="quick">Quick Sort</button>
+</nav>
+
+<main>
+
+<!-- DIJKSTRA -->
+<section class="panel active" id="route">
+
+  <div class="section-heading">
+    <h2>Traffic-Aware Shortest Route Finder</h2>
+    <p>Find the lowest traffic-adjusted cost route between two city locations.</p>
+  </div>
+
+  <div class="controls">
+    <label>Starting location
+      <select id="startNode"></select>
+    </label>
+
+    <label>Destination
+      <select id="endNode"></select>
+    </label>
+
+    <button class="primary" id="findRoute">Find Best Route</button>
+  </div>
+
+  <div class="result-grid">
+    <div class="result-card">
+      <span>Actual route distance</span>
+      <strong id="routeDistance">— km</strong>
+    </div>
+
+    <div class="result-card">
+      <span>Traffic-adjusted cost</span>
+      <strong id="routeCost">—</strong>
+    </div>
+
+    <div class="result-card">
+      <span>Selected route</span>
+      <strong id="routeResult">Not calculated</strong>
+    </div>
+  </div>
+
+  <div class="info-card formula-card">
+    <h3>Traffic Cost Formula</h3>
+    <p>Traffic Cost = Distance × (1 + Cars per minute / 100)</p>
+    <p>The system considers both road distance and traffic congestion. A road with more traffic receives a higher cost.</p>
+  </div>
+
+  <div class="map-card">
+    <div class="map-heading">
+      <h3>City Road Map</h3>
+      <span id="routeStatus">Ready</span>
+    </div>
+
+    <svg id="routeMap" viewBox="0 0 650 390"></svg>
+
+    <div class="legend">
+      <span>🚗 Cars/min = traffic</span>
+      <span>Distance = km</span>
+      <span class="green-text">Green = selected route</span>
+    </div>
+  </div>
+
+  <details class="editor" open>
+    <summary>Edit Road Distances and Traffic Values</summary>
+
+    <p>Change road distance or the number of cars passing per minute. All four algorithms use this shared road network.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Road</th>
+            <th>Distance (km)</th>
+            <th>Cars/min</th>
+          </tr>
+        </thead>
+        <tbody id="roadEditorRows"></tbody>
+      </table>
+    </div>
+
+    <button class="primary" id="applyRoadData">Apply Changes</button>
+    <span id="roadDataStatus">Default values loaded.</span>
+  </details>
+
+  <div class="steps-card">
+    <div class="steps-heading">
+      <h3>Dijkstra: Step-by-Step Working</h3>
+      <span id="routeStepCount">0 steps</span>
+    </div>
+
+    <p class="hint">See location selection, cost calculations and relaxation.</p>
+
+    <div class="step-buttons">
+      <button id="routePrev">← Previous</button>
+      <button id="routeNext">Next Step →</button>
+    </div>
+
+    <ol id="routeSteps" class="step-list">
+      <li>Choose locations and click Find Best Route.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- DFS -->
+<section class="panel" id="dfs">
+
+  <div class="section-heading">
+    <h2>DFS Road Explorer</h2>
+    <p>Explore connected city locations using Depth First Search.</p>
+  </div>
+
+  <div class="controls">
+    <label>Starting location
+      <select id="dfsStart"></select>
+    </label>
+
+    <button class="primary" id="runDfs">Start DFS</button>
+  </div>
+
+  <div class="map-card">
+    <div class="map-heading">
+      <h3>DFS Exploration Map</h3>
+      <span id="dfsStatus">Ready</span>
+    </div>
+
+    <svg id="dfsMap" viewBox="0 0 650 390"></svg>
+
+    <div class="legend">
+      <span>Green = visited location</span>
+      <span>Yellow = current location</span>
+    </div>
+  </div>
+
+  <div class="result-card">
+    <span>DFS visiting order</span>
+    <strong id="dfsOrder">Not started</strong>
+  </div>
+
+  <div class="steps-card">
+    <div class="steps-heading">
+      <h3>DFS: Step-by-Step Working</h3>
+      <span id="dfsStepCount">0 steps</span>
+    </div>
+
+    <p class="hint">Watch DFS visit locations, explore neighbours and backtrack.</p>
+
+    <div class="step-buttons">
+      <button id="dfsPrev">← Previous</button>
+      <button id="dfsNext">Next Step →</button>
+    </div>
+
+    <ol id="dfsSteps" class="step-list">
+      <li>Click Start DFS to begin.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- MERGE SORT -->
+<section class="panel" id="merge">
+
+  <div class="section-heading">
+    <h2>Merge Sort – Traffic Ranking</h2>
+    <p>Sort actual city roads from least traffic to most traffic.</p>
+  </div>
+
+  <div class="info-card">
+    <h3>What are we sorting?</h3>
+    <p>We sort real road records using their cars-per-minute values. For example, Central–North has 42 cars per minute. Merge Sort divides the road records into smaller groups, compares them and merges them in ascending order.</p>
+  </div>
+
+  <div class="sort-toolbar">
+    <span>Uses the latest traffic values from the road editor.</span>
+    <button class="primary" id="runMerge">Run Merge Sort</button>
+  </div>
+
+  <div class="sort-visual">
+    <div class="steps-heading">
+      <h3>Merge Sort Process</h3>
+      <span id="mergeCounter">0 steps</span>
+    </div>
+
+    <div id="mergeVisual" class="road-array"></div>
+
+    <div class="algorithm-message" id="mergeAction">Click Run Merge Sort.</div>
+
+    <div class="step-buttons">
+      <button id="mergePrev">← Previous</button>
+      <button id="mergeNext">Next Step →</button>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK SORT -->
+<section class="panel" id="quick">
+
+  <div class="section-heading">
+    <h2>Quick Sort – Traffic Ranking</h2>
+    <p>Sort the same city roads using pivot selection and partitioning.</p>
+  </div>
+
+  <div class="info-card">
+    <h3>What are we sorting?</h3>
+    <p>Quick Sort sorts the same road records by cars per minute. It selects a pivot, compares other roads with it, and places smaller values before larger values.</p>
+  </div>
+
+  <div class="sort-toolbar">
+    <span>Uses the latest traffic values from the road editor.</span>
+    <button class="primary" id="runQuick">Run Quick Sort</button>
+  </div>
+
+  <div class="sort-visual">
+    <div class="steps-heading">
+      <h3>Quick Sort Process</h3>
+      <span id="quickCounter">0 steps</span>
+    </div>
+
+    <div class="sort-legend">
+      <span class="pivot-key">Pivot</span>
+      <span class="compare-key">Comparing</span>
+      <span class="swap-key">Swap</span>
+      <span class="done-key">Sorted</span>
+    </div>
+
+    <div id="quickVisual" class="road-array"></div>
+
+    <div class="algorithm-message" id="quickAction">Click Run Quick Sort.</div>
+
+    <div class="step-buttons">
+      <button id="quickPrev">← Previous</button>
+      <button id="quickNext">Next Step →</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Smart City Traffic Management System | Analysis of Algorithms PBL</p>
+  <p>Traffic readings are simulated sample data, not live traffic information.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
